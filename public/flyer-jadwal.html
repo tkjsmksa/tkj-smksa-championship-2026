@@ -72,7 +72,7 @@ async function activateRepoTemplate(){selectedTemplate=$('#templateSelect').valu
 function drawContain(ctx,img,x,y,w,h){const r=Math.min(w/img.width,h/img.height),dw=img.width*r,dh=img.height*r;ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}
 function loadRemoteImage(url){return new Promise(resolve=>{if(!url){resolve(null);return}const im=new Image();im.crossOrigin='anonymous';im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=url})}
 function fitFont(ctx,text,maxWidth,start=30,min=15){let size=start;ctx.font='bold '+size+'px Antonio, sans-serif';while(ctx.measureText(text).width>maxWidth&&size>min){size--;ctx.font='bold '+size+'px Antonio, sans-serif'}return size}
-function teamClass(t){const sources=[t?.short_name,t?.participant_info];for(const value of sources){const s=String(value||'').replace(/[–—_]+/g,' '),m=s.match(/\b(?:XII|XI|X)\s*[-.]?\s*TKJ\s*[-.]?\s*\\d+\b/i);if(m)return m[0].replace(/\s+/g,' ').toUpperCase()}return String(t?.short_name||'').toUpperCase()}
+function teamClass(t){const sources=[t?.short_name,t?.participant_info];for(const value of sources){const s=String(value||'').replace(/[–—_]+/g,' '),m=s.match(/\b(?:XII|XI|X)\s*[-.]?\s*TKJ\s*[-.]?\s*\d+\b/i);if(m)return m[0].replace(/\s+/g,' ').toUpperCase()}return String(t?.short_name||'').toUpperCase()}
 function findTeam(m,side){const id=m[side+'_id'];return (publicData?.teams||[]).find(t=>Number(t.id)===Number(id))||{id,name:m[side+'_name']||'TBD',short_name:m[side+'_short']||'',logo_url:m[side+'_logo']||'',participant_info:''}}
 function roundText(s){return String(s||'').replace(/^round\s*/i,'').trim()||'-'}
 function groupText(s){return String(s||'').replace(/^grup\s*/i,'').replace(/^group\s*/i,'').trim()||'-'}
