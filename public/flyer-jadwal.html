@@ -114,21 +114,27 @@ async function drawTeamMatch(ctx){
 const m=selectedRecord();if(!m)return;
 const a=findTeam(m,'team_a'),b=findTeam(m,'team_b');
 const matchNo=String(m.match_no||m.id||'-');
-// Nomor pertandingan mengisi ruang kosong setelah tulisan "MATCH -" pada template.
-drawName(ctx,matchNo,675,245,150,72,'#fff');
+const game=gameType(m);
+// Isi bagian judul yang memang dikosongkan pada template: MATCH - [nomor - game].
+drawName(ctx,matchNo+' - '+game,690,238,390,72,'#fff');
+// Tanggal pertandingan berada tepat di bawah judul utama.
+if(m.date)drawName(ctx,dateLabel(m.date),540,305,700,36,'#ffea00');
+// Logo ditempatkan pada bagian bawah panel kuning, menyisakan ruang visual di atasnya.
 const teams=[
-{team:a,cx:327,logoX:222,logoY:500,nameY:842,classY:890},
-{team:b,cx:753,logoX:648,logoY:500,nameY:842,classY:890}
+{team:a,cx:327,logoX:242,logoY:704,nameY:927,classY:974},
+{team:b,cx:753,logoX:668,logoY:704,nameY:927,classY:974}
 ];
 for(const item of teams){
-await drawLogo(ctx,item.team,item.logoX,item.logoY,210,220);
+await drawLogo(ctx,item.team,item.logoX,item.logoY,170,150);
 const name=String(item.team?.name||'TBD').toUpperCase();
 const cls=teamClass(item.team);
 drawName(ctx,name,item.cx,item.nameY,280,38,'#fff');
 if(cls)drawName(ctx,cls,item.cx,item.classY,280,28,'#ffea00');
 }
-// Informasi pertandingan ditempatkan di ruang kosong di bawah dua panel tim.
-drawName(ctx,gameType(m)+'  ·  ROUND '+roundText(m.round_name)+'  ·  GROUP '+groupText(m.group_name),540,1080,760,27,'#fff');
+// Nomor pekan mengikuti urutan tanggal pertandingan yang tersedia pada database.
+const dates=[...new Set((publicData?.matches||[]).filter(x=>x.date&&x.status!=='Cancelled').map(x=>x.date).sort())];
+const weekNo=Math.max(1,dates.indexOf(m.date)+1);
+drawName(ctx,'PEKAN '+weekNo+' - ROUND '+roundText(m.round_name)+' - GROUP '+groupText(m.group_name),540,1080,760,38,'#fff');
 }
 function numericScore(m,side){const v=m[side==='a'?'score_a':'score_b']??m[side==='a'?'team_a_score':'team_b_score']??m[side==='a'?'score1':'score2'];return Number.isFinite(Number(v))?Number(v):null}
 function buildStandings(){const teams=(publicData?.teams||[]).filter(t=>$('#gameFilter').value==='all'||String(t.game_id)===$('#gameFilter').value);const groupValue=$('#recordSelect').value;const groups=[...new Set(teams.map(t=>String(t.group_name||t.group||'A')))];const group=groups.includes(groupValue)?groupValue:(groups[0]||'A');const rows=teams.filter(t=>String(t.group_name||t.group||'A')===group).map(t=>({team:t,m:0,w:0,d:0,l:0,diff:0,p:0}));for(const m of publicData?.matches||[]){if(m.status==='Cancelled'||m.status==='Scheduled')continue;const a=numericScore(m,'a'),b=numericScore(m,'b');if(a===null||b===null)continue;const ra=rows.find(r=>Number(r.team.id)===Number(m.team_a_id)),rb=rows.find(r=>Number(r.team.id)===Number(m.team_b_id));if(!ra||!rb)continue;ra.m++;rb.m++;ra.diff+=a-b;rb.diff+=b-a;if(a>b){ra.w++;rb.l++;ra.p+=3}else if(a<b){rb.w++;ra.l++;rb.p+=3}else{ra.d++;rb.d++;ra.p++;rb.p++}}rows.sort((a,b)=>b.p-a.p||b.diff-a.diff||b.w-a.w);return {group,rows}}
