@@ -131,11 +131,13 @@ drawName(ctx,dateText,540,305,700,36,'#ffea00');
 }
 // Logo diturunkan lebih jauh; nama dan identitas dinaikkan agar tidak menyentuh garis bawah panel.
 const teams=[
-{team:a,cx:327,logoX:222,logoY:665,nameY:905,classY:950},
-{team:b,cx:754,logoX:649,logoY:665,nameY:905,classY:950}
+{team:a,side:'a',cx:327,logoX:222,logoY:665,nameY:905,classY:950},
+{team:b,side:'b',cx:754,logoX:649,logoY:665,nameY:905,classY:950}
 ];
 for(const item of teams){
-await drawLogo(ctx,item.team,item.logoX,item.logoY,210,205);
+const mascotPath=mascotChoice[item.side];
+const mascot=mascotPath?await loadRemoteImage('/'+mascotPath):null;
+if(mascot)drawContain(ctx,mascot,item.logoX,item.logoY,210,205);else await drawLogo(ctx,item.team,item.logoX,item.logoY,210,205);
 const name=String(item.team?.name||'TBD').toUpperCase();
 const cls=teamClass(item.team);
 drawName(ctx,name,item.cx,item.nameY,280,38,'#fff');
