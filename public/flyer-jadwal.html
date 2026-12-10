@@ -121,11 +121,13 @@ drawName(ctx,matchNo+' - '+game,690,238,390,72,'#fff');
 if(m.date)drawName(ctx,dateLabel(m.date),540,305,700,36,'#ffea00');
 // Logo ditempatkan pada bagian bawah panel kuning, menyisakan ruang visual di atasnya.
 const teams=[
-{team:a,cx:327,logoX:242,logoY:704,nameY:927,classY:974},
-{team:b,cx:753,logoX:668,logoY:704,nameY:927,classY:974}
+{team:a,cx:327,logoX:207,logoY:535,nameY:927,classY:974},
+{team:b,cx:754,logoX:634,logoY:535,nameY:927,classY:974}
 ];
+// Logo tim ditempatkan besar di tengah area foto masing-masing kartu,
+// tanpa menimpa nama tim dan kelas di bagian bawah.
 for(const item of teams){
-await drawLogo(ctx,item.team,item.logoX,item.logoY,170,150);
+await drawLogo(ctx,item.team,item.logoX,item.logoY,240,260);
 const name=String(item.team?.name||'TBD').toUpperCase();
 const cls=teamClass(item.team);
 drawName(ctx,name,item.cx,item.nameY,280,38,'#fff');
