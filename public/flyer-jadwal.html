@@ -121,26 +121,27 @@ const sameDayGame=(publicData?.matches||[])
 .sort((x,y)=>String(x.time||'').localeCompare(String(y.time||''))||
 Number(x.match_no||x.id)-Number(y.match_no||y.id)||Number(x.id)-Number(y.id));
 const matchNo=Math.max(0,sameDayGame.findIndex(x=>Number(x.id)===Number(m.id)))+1;
-// Judul melengkapi teks MATCH - yang sudah tercetak pada template.
-drawName(ctx,matchNo+' - '+game,690,238,390,72,'#fff');
-// Tanggal ditampilkan dengan kapitalisasi normal tepat di bawah judul.
+// Template sudah memiliki teks MATCH dan tanda hubung: angka di kiri, game di kanan.
+drawName(ctx,String(matchNo),490,238,100,72,'#fff');
+drawName(ctx,game,690,238,220,72,'#fff');
+// Tanggal ditampilkan tepat di bawah judul.
 if(m.date){
 const dateText=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric'}).format(new Date(m.date+'T00:00:00'));
 drawName(ctx,dateText,540,305,700,36,'#ffea00');
 }
-// Seluruh elemen tim diturunkan untuk memberi ruang pada foto perwakilan di bagian atas panel.
+// Logo diturunkan lebih jauh; nama dan identitas dinaikkan agar tidak menyentuh garis bawah panel.
 const teams=[
-{team:a,cx:327,logoX:217,logoY:610,nameY:955,classY:1000},
-{team:b,cx:754,logoX:644,logoY:610,nameY:955,classY:1000}
+{team:a,cx:327,logoX:222,logoY:665,nameY:905,classY:950},
+{team:b,cx:754,logoX:649,logoY:665,nameY:905,classY:950}
 ];
 for(const item of teams){
-await drawLogo(ctx,item.team,item.logoX,item.logoY,220,220);
+await drawLogo(ctx,item.team,item.logoX,item.logoY,210,205);
 const name=String(item.team?.name||'TBD').toUpperCase();
 const cls=teamClass(item.team);
 drawName(ctx,name,item.cx,item.nameY,280,38,'#fff');
 if(cls)drawName(ctx,cls,item.cx,item.classY,280,28,'#ffea00');
 }
-// Pekan dihitung dari urutan tanggal pertandingan yang tersedia.
+// Pekan, ronde, dan grup saja pada keterangan bawah.
 const dates=[...new Set((publicData?.matches||[]).filter(x=>x.date&&x.status!=='Cancelled').map(x=>x.date).sort())];
 const weekNo=Math.max(1,dates.indexOf(m.date)+1);
 drawName(ctx,'PEKAN '+weekNo+' - ROUND '+roundText(m.round_name)+' - GROUP '+groupText(m.group_name),540,1080,760,38,'#fff');
