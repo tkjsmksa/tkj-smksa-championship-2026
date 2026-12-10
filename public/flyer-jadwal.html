@@ -113,26 +113,34 @@ async function drawResult(ctx){const m=selectedRecord();if(!m)return;const a=fin
 async function drawTeamMatch(ctx){
 const m=selectedRecord();if(!m)return;
 const a=findTeam(m,'team_a'),b=findTeam(m,'team_b');
-const matchNo=String(m.match_no||m.id||'-');
-// Isi nomor pertandingan setelah label statis MATCH - pada template.
-drawName(ctx,matchNo,690,238,390,72,'#fff');
-// Tanggal pertandingan berada tepat di bawah judul utama.
-if(m.date)drawName(ctx,dateLabel(m.date),540,305,700,36,'#ffea00');
-// Logo ditempatkan pada bagian bawah panel kuning, menyisakan ruang visual di atasnya.
+const game=gameType(m);
+// Nomor urut match dihitung per game pada tanggal yang sama, bukan ID database.
+const sameDayGame=(publicData?.matches||[])
+.filter(x=>x.date===m.date&&gameType(x)===game&&x.status!=='Cancelled')
+.slice()
+.sort((x,y)=>String(x.time||'').localeCompare(String(y.time||''))||
+Number(x.match_no||x.id)-Number(y.match_no||y.id)||Number(x.id)-Number(y.id));
+const matchNo=Math.max(0,sameDayGame.findIndex(x=>Number(x.id)===Number(m.id)))+1;
+// Judul melengkapi teks MATCH - yang sudah tercetak pada template.
+drawName(ctx,matchNo+' - '+game,690,238,390,72,'#fff');
+// Tanggal ditampilkan dengan kapitalisasi normal tepat di bawah judul.
+if(m.date){
+const dateText=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric'}).format(new Date(m.date+'T00:00:00'));
+drawName(ctx,dateText,540,305,700,36,'#ffea00');
+}
+// Seluruh elemen tim diturunkan untuk memberi ruang pada foto perwakilan di bagian atas panel.
 const teams=[
-{team:a,cx:327,logoX:207,logoY:535,nameY:927,classY:974},
-{team:b,cx:754,logoX:634,logoY:535,nameY:927,classY:974}
+{team:a,cx:327,logoX:217,logoY:610,nameY:955,classY:1000},
+{team:b,cx:754,logoX:644,logoY:610,nameY:955,classY:1000}
 ];
-// Logo tim ditempatkan besar di tengah area foto masing-masing kartu,
-// tanpa menimpa nama tim dan kelas di bagian bawah.
 for(const item of teams){
-await drawLogo(ctx,item.team,item.logoX,item.logoY,240,260);
+await drawLogo(ctx,item.team,item.logoX,item.logoY,220,220);
 const name=String(item.team?.name||'TBD').toUpperCase();
 const cls=teamClass(item.team);
 drawName(ctx,name,item.cx,item.nameY,280,38,'#fff');
 if(cls)drawName(ctx,cls,item.cx,item.classY,280,28,'#ffea00');
 }
-// Nomor pekan mengikuti urutan tanggal pertandingan yang tersedia pada database.
+// Pekan dihitung dari urutan tanggal pertandingan yang tersedia.
 const dates=[...new Set((publicData?.matches||[]).filter(x=>x.date&&x.status!=='Cancelled').map(x=>x.date).sort())];
 const weekNo=Math.max(1,dates.indexOf(m.date)+1);
 drawName(ctx,'PEKAN '+weekNo+' - ROUND '+roundText(m.round_name)+' - GROUP '+groupText(m.group_name),540,1080,760,38,'#fff');
