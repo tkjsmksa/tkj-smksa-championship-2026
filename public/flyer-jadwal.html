@@ -125,9 +125,9 @@ ctx.beginPath();ctx.rect(item.clipX,clipY,clipW,clipH);ctx.clip();
 ctx.drawImage(img,item.imageX,485,w,h);
 // Fade transparan di bagian bawah agar foto menyatu dengan elemen/logo di bawahnya.
 const fade=ctx.createLinearGradient(0,790,0,965);
-fade.addColorStop(0,'rgba(0,0,0,0)');
-fade.addColorStop(0.42,'rgba(0,0,0,0.10)');
-fade.addColorStop(1,'rgba(0,0,0,0.96)');
+fade.addColorStop(0,'rgba(0,0,0,1)');
+fade.addColorStop(0.42,'rgba(0,0,0,0.88)');
+fade.addColorStop(1,'rgba(0,0,0,0)');
 ctx.globalCompositeOperation='destination-in';
 ctx.fillStyle=fade;ctx.fillRect(item.clipX,clipY,clipW,clipH);
 ctx.restore();
@@ -158,9 +158,8 @@ const teams=[
 {team:b,side:'b',cx:754,logoX:649,logoY:665,nameY:905,classY:950}
 ];
 for(const item of teams){
-const mascotPath=mascotChoice[item.side];
-const mascot=mascotPath?await loadRemoteImage('/'+mascotPath):null;
-if(mascot)drawContain(ctx,mascot,item.logoX,item.logoY,210,205);else await drawLogo(ctx,item.team,item.logoX,item.logoY,210,205);
+// Foto maskot sudah digambar sebagai background; logo tim asli tetap digambar di atasnya.
+await drawLogo(ctx,item.team,item.logoX,item.logoY,210,205);
 const name=String(item.team?.name||'TBD').toUpperCase();
 const cls=teamClass(item.team);
 drawName(ctx,name,item.cx,item.nameY,280,38,'#fff');
