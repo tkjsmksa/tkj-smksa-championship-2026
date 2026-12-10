@@ -116,7 +116,7 @@ const a=findTeam(m,'team_a'),b=findTeam(m,'team_b');
 const matchNo=String(m.match_no||m.id||'-');
 const game=gameType(m);
 // Isi bagian judul yang memang dikosongkan pada template: MATCH - [nomor - game].
-drawName(ctx,matchNo+' - '+game,690,238,390,72,'#fff');
+drawName(ctx,matchNo,690,238,390,72,'#fff');
 // Tanggal pertandingan berada tepat di bawah judul utama.
 if(m.date)drawName(ctx,dateLabel(m.date),540,305,700,36,'#ffea00');
 // Logo ditempatkan pada bagian bawah panel kuning, menyisakan ruang visual di atasnya.
