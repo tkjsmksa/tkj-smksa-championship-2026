@@ -48,8 +48,8 @@ canvas{width:100%;height:auto;max-width:650px;border-radius:6px}
 <div class="actions"><button id="refreshData">Muat Ulang Data</button><button id="generate" class="primary">Buat Preview</button></div>
 <div id="dataStatus" class="status">Menghubungkan ke data turnamen…</div>
 </section>
-<section class="card">
-<h2>3. Unduh</h2>
+<section class="card" id="mascotCard" style="display:none"><h2>3. Pilih Foto Maskot</h2><div class="hint">Pilih satu foto untuk masing-masing tim. Pilihan tersimpan otomatis di browser berdasarkan pertandingan.</div><div id="mascotPicker"><div class="mascot-empty">Pilih pertandingan untuk memuat galeri maskot.</div></div><div id="mascotStatus" class="status">Galeri belum dimuat.</div></section><section class="card">
+<h2>4. Unduh</h2>
 <div class="hint">Hasil akhir diekspor sebagai PNG ukuran asli 1080 × 1350 px.</div>
 <button id="download" class="primary" style="width:100%;margin-top:10px" disabled>Unduh Flyer PNG</button>
 </section>
@@ -62,7 +62,8 @@ canvas{width:100%;height:auto;max-width:650px;border-radius:6px}
 </main>
 <script>
 const $=s=>document.querySelector(s);
-let publicData=null,templateImage=null,selectedWeek=null,lastReady=false,selectedTemplate='jadwal';\nlet mascotChoice={a:'',b:''},mascotLoadKey='';
+let publicData=null,templateImage=null,selectedWeek=null,lastReady=false,selectedTemplate='jadwal';
+let mascotChoice={a:'',b:''},mascotLoadKey='';
 const TEMPLATE_URLS={jadwal:'/templates/Jadwal_Match.webp',hasil:'/templates/hasil_match.webp',klasemen:'/templates/klasemen_sementara.webp',tim:'/templates/tim_dalam_match.webp'};
 const FLYER_FONT='Antonio, sans-serif';
 async function ensureFlyerFont(){try{await document.fonts.load('700 80px Antonio');await document.fonts.load('700 31px Antonio')}catch(e){console.warn(e)}}
