@@ -113,29 +113,29 @@ ctx.fillStyle='#ffea00';ctx.beginPath();ctx.roundRect(360,slot.meta-18,360,36,5)
 async function drawResult(ctx){const m=selectedRecord();if(!m)return;const a=findTeam(m,'team_a'),b=findTeam(m,'team_b'),sa=m.score_a??m.team_a_score??m.score1??'-',sb=m.score_b??m.team_b_score??m.score2??'-';await drawLogo(ctx,a,205,650,240,210);await drawLogo(ctx,b,635,650,240,210);drawName(ctx,a.name,325,910,270,36);drawName(ctx,teamClass(a),325,950,270,25,'#ffea00');drawName(ctx,b.name,755,910,270,36);drawName(ctx,teamClass(b),755,950,270,25,'#ffea00');drawName(ctx,String(sa),540,875,95,68,'#080d18');drawName(ctx,String(sb),540,960,95,68,'#080d18');drawName(ctx,'MATCH '+(m.match_no||m.id)+' · '+gameType(m),540,560,600,30,'#ffea00')}
 async function drawMascotBackdrop(ctx){
 const m=selectedRecord();if(!m)return;
-const teams=[{side:'a',team:findTeam(m,'team_a'),clipX:210,imageX:145},{side:'b',team:findTeam(m,'team_b'),clipX:637,imageX:572}];
+const teams=[{side:'a',clipX:188,clipW:277},{side:'b',clipX:612,clipW:280}];
 for(const item of teams){
 const path=mascotChoice[item.side];if(!path)continue;
 const img=await loadRemoteImage('/'+path);if(!img)continue;
-const clipY=0,clipW=234,clipH=1350;
-const baseScale=Math.max(300/img.width,480/img.height),scale=baseScale*1.18,w=img.width*scale,h=img.height*scale;
+const layer=document.createElement('canvas');
+layer.width=item.clipW;layer.height=1350;
+const lctx=layer.getContext('2d');
+const scale=Math.max(item.clipW/img.width,700/img.height)*1.12;
+const w=img.width*scale,h=img.height*scale;
 const imageY=320;
-ctx.save();
-ctx.beginPath();ctx.rect(item.clipX,clipY,clipW,clipH);ctx.clip();
-// Perbesar dan naikkan foto. Batas crop hanya kiri/kanan; bagian atas tidak dipotong.
-ctx.drawImage(img,item.imageX,imageY,w,h);
-// Fade mengikuti bagian bawah foto itu sendiri, bukan tinggi tetap yang bisa memotong terlalu cepat.
-const fadeStart=imageY+h*0.68,fadeEnd=imageY+h;
-const fade=ctx.createLinearGradient(0,fadeStart,0,fadeEnd);
+lctx.drawImage(img,(item.clipW-w)/2,imageY,w,h);
+const fadeStart=825,fadeEnd=1018;
+const fade=lctx.createLinearGradient(0,0,0,1350);
 fade.addColorStop(0,'rgba(0,0,0,1)');
-fade.addColorStop(0.45,'rgba(0,0,0,0.72)');
+fade.addColorStop(fadeStart/1350,'rgba(0,0,0,1)');
+fade.addColorStop(fadeEnd/1350,'rgba(0,0,0,0)');
 fade.addColorStop(1,'rgba(0,0,0,0)');
-ctx.globalCompositeOperation='destination-in';
-ctx.fillStyle=fade;ctx.fillRect(item.clipX,clipY,clipW,clipH);
-ctx.restore();
+lctx.globalCompositeOperation='destination-in';
+lctx.fillStyle=fade;lctx.fillRect(0,0,item.clipW,1350);
+ctx.drawImage(layer,item.clipX,0);
 }
 }
-async function drawTeamMatch(ctx){
+function drawTeamMatch(ctx){
 const m=selectedRecord();if(!m)return;
 const a=findTeam(m,'team_a'),b=findTeam(m,'team_b');
 const game=gameType(m);
