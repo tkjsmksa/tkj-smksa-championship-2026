@@ -117,12 +117,12 @@ const teams=[{side:'a',team:findTeam(m,'team_a'),clipX:222,imageX:157},{side:'b'
 for(const item of teams){
 const path=mascotChoice[item.side];if(!path)continue;
 const img=await loadRemoteImage('/'+path);if(!img)continue;
-const clipY=575,clipW=210,clipH=390;
+const clipY=0,clipW=210,clipH=965;
 const scale=Math.max(300/img.width,480/img.height),w=img.width*scale,h=img.height*scale;
 ctx.save();
 ctx.beginPath();ctx.rect(item.clipX,clipY,clipW,clipH);ctx.clip();
-// Foto diperbesar: kepala boleh melewati garis atas, sisi tetap terpotong rapi pada batas panel.
-ctx.drawImage(img,item.imageX,485,w,h);
+// Foto dinaikkan; clipping hanya pada sisi kiri/kanan sesuai garis panel, bagian atas dibiarkan utuh.
+ctx.drawImage(img,item.imageX,390,w,h);
 // Fade transparan di bagian bawah agar foto menyatu dengan elemen/logo di bawahnya.
 const fade=ctx.createLinearGradient(0,790,0,965);
 fade.addColorStop(0,'rgba(0,0,0,1)');
