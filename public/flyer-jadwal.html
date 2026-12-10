@@ -111,6 +111,28 @@ ctx.fillStyle='#ffea00';ctx.beginPath();ctx.roundRect(360,slot.meta-18,360,36,5)
 }
 }
 async function drawResult(ctx){const m=selectedRecord();if(!m)return;const a=findTeam(m,'team_a'),b=findTeam(m,'team_b'),sa=m.score_a??m.team_a_score??m.score1??'-',sb=m.score_b??m.team_b_score??m.score2??'-';await drawLogo(ctx,a,205,650,240,210);await drawLogo(ctx,b,635,650,240,210);drawName(ctx,a.name,325,910,270,36);drawName(ctx,teamClass(a),325,950,270,25,'#ffea00');drawName(ctx,b.name,755,910,270,36);drawName(ctx,teamClass(b),755,950,270,25,'#ffea00');drawName(ctx,String(sa),540,875,95,68,'#080d18');drawName(ctx,String(sb),540,960,95,68,'#080d18');drawName(ctx,'MATCH '+(m.match_no||m.id)+' · '+gameType(m),540,560,600,30,'#ffea00')}
+async function drawMascotBackdrop(ctx){
+const m=selectedRecord();if(!m)return;
+const teams=[{side:'a',team:findTeam(m,'team_a'),clipX:222,imageX:157},{side:'b',team:findTeam(m,'team_b'),clipX:649,imageX:584}];
+for(const item of teams){
+const path=mascotChoice[item.side];if(!path)continue;
+const img=await loadRemoteImage('/'+path);if(!img)continue;
+const clipY=575,clipW=210,clipH=390;
+const scale=Math.max(300/img.width,480/img.height),w=img.width*scale,h=img.height*scale;
+ctx.save();
+ctx.beginPath();ctx.rect(item.clipX,clipY,clipW,clipH);ctx.clip();
+// Foto diperbesar: kepala boleh melewati garis atas, sisi tetap terpotong rapi pada batas panel.
+ctx.drawImage(img,item.imageX,485,w,h);
+// Fade transparan di bagian bawah agar foto menyatu dengan elemen/logo di bawahnya.
+const fade=ctx.createLinearGradient(0,790,0,965);
+fade.addColorStop(0,'rgba(0,0,0,0)');
+fade.addColorStop(0.42,'rgba(0,0,0,0.10)');
+fade.addColorStop(1,'rgba(0,0,0,0.96)');
+ctx.globalCompositeOperation='destination-in';
+ctx.fillStyle=fade;ctx.fillRect(item.clipX,clipY,clipW,clipH);
+ctx.restore();
+}
+}
 async function drawTeamMatch(ctx){
 const m=selectedRecord();if(!m)return;
 const a=findTeam(m,'team_a'),b=findTeam(m,'team_b');
@@ -161,7 +183,7 @@ function numericScore(m,side){const v=m[side==='a'?'score_a':'score_b']??m[side=
 function buildStandings(){const teams=(publicData?.teams||[]).filter(t=>$('#gameFilter').value==='all'||String(t.game_id)===$('#gameFilter').value);const groupValue=$('#recordSelect').value;const groups=[...new Set(teams.map(t=>String(t.group_name||t.group||'A')))];const group=groups.includes(groupValue)?groupValue:(groups[0]||'A');const rows=teams.filter(t=>String(t.group_name||t.group||'A')===group).map(t=>({team:t,m:0,w:0,d:0,l:0,diff:0,p:0}));for(const m of publicData?.matches||[]){if(m.status==='Cancelled'||m.status==='Scheduled')continue;const a=numericScore(m,'a'),b=numericScore(m,'b');if(a===null||b===null)continue;const ra=rows.find(r=>Number(r.team.id)===Number(m.team_a_id)),rb=rows.find(r=>Number(r.team.id)===Number(m.team_b_id));if(!ra||!rb)continue;ra.m++;rb.m++;ra.diff+=a-b;rb.diff+=b-a;if(a>b){ra.w++;rb.l++;ra.p+=3}else if(a<b){rb.w++;ra.l++;rb.p+=3}else{ra.d++;rb.d++;ra.p++;rb.p++}}rows.sort((a,b)=>b.p-a.p||b.diff-a.diff||b.w-a.w);return {group,rows}}
 async function drawStandings(ctx){const {group,rows}=buildStandings();drawName(ctx,'GROUP '+group,300,360,340,43);const y0=465,rowH=96;rows.slice(0,6).forEach((r,i)=>{const y=y0+i*rowH;drawName(ctx,(i+1)+'. '+r.team.name,300,y,340,25);[r.m,r.w,r.d,r.l,r.diff,r.p].forEach((v,j)=>drawName(ctx,String(v),[540,610,680,750,825,895][j],y,54,26));});}
 async function fetchData(){setStatus('#dataStatus','Mengambil data turnamen…');try{const r=await fetch('/api/public',{cache:'no-store'});if(!r.ok)throw new Error('API turnamen tidak dapat diakses');publicData=await r.json();buildWeekOptions();buildGameOptions();loadMascotPicker();setStatus('#dataStatus','Data berhasil dimuat: '+(publicData.matches||[]).length+' pertandingan.','ok');drawPreview()}catch(e){setStatus('#dataStatus',e.message,'error')}}
-async function drawPreview(){await ensureFlyerFont();const c=$('#canvas'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);if(!templateImage){$('#download').disabled=true;lastReady=false;return}ctx.drawImage(templateImage,0,0,1080,1350);if(selectedTemplate==='jadwal')await drawSchedule(ctx);else if(selectedTemplate==='hasil')await drawResult(ctx);else if(selectedTemplate==='tim')await drawTeamMatch(ctx);else if(selectedTemplate==='klasemen')await drawStandings(ctx);lastReady=true;$('#download').disabled=false}
+async function drawPreview(){await ensureFlyerFont();const c=$('#canvas'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);if(!templateImage){$('#download').disabled=true;lastReady=false;return}if(selectedTemplate==='tim')await drawMascotBackdrop(ctx);ctx.drawImage(templateImage,0,0,1080,1350);if(selectedTemplate==='jadwal')await drawSchedule(ctx);else if(selectedTemplate==='hasil')await drawResult(ctx);else if(selectedTemplate==='tim')await drawTeamMatch(ctx);else if(selectedTemplate==='klasemen')await drawStandings(ctx);lastReady=true;$('#download').disabled=false}
 $('#templateSelect').onchange=()=>{mascotLoadKey='';activateRepoTemplate();buildRecordOptions();loadMascotPicker()};
 $('#gameFilter').onchange=()=>{mascotLoadKey='';buildRecordOptions();loadMascotPicker();drawPreview()};
 $('#recordSelect').onchange=()=>{mascotLoadKey='';loadMascotPicker();drawPreview()};
