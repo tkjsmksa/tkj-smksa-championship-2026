@@ -135,7 +135,7 @@ lctx.fillStyle=fade;lctx.fillRect(0,0,item.clipW,1350);
 ctx.drawImage(layer,item.clipX,0);
 }
 }
-function drawTeamMatch(ctx){
+async function drawTeamMatch(ctx){
 const m=selectedRecord();if(!m)return;
 const a=findTeam(m,'team_a'),b=findTeam(m,'team_b');
 const game=gameType(m);
