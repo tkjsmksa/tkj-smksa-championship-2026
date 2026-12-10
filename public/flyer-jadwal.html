@@ -148,7 +148,7 @@ const dates=[...new Set((publicData?.matches||[]).filter(x=>x.date&&x.status!=='
 const weekNo=Math.max(1,dates.indexOf(m.date)+1);
 drawName(ctx,'PEKAN '+weekNo+' - ROUND '+roundText(m.round_name)+' - GROUP '+groupText(m.group_name),540,1080,760,38,'#fff');
 }
-function escapeHtml(value){return String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#039;'}[c]))}
+function escapeHtml(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#039;')}
 function teamFolderFor(team){const list=(publicData?.teams||[]).filter(t=>Number(t.game_id)===Number(team?.game_id)).slice().sort((a,b)=>Number(a.id)-Number(b.id));const i=list.findIndex(t=>Number(t.id)===Number(team?.id));return i<0?'':('Tim-'+String(i+1).padStart(2,'0'))}
 function mascotKey(m,side,team){return 'tkjsmksa_mascot_'+m.id+'_'+side+'_'+team.id}
 function getMascot(m,side,team){try{return localStorage.getItem(mascotKey(m,side,team))||''}catch(e){return ''}}
