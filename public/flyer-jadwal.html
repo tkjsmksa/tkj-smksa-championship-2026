@@ -162,7 +162,7 @@ ctx.fillText(value,170,y,820);ctx.restore();
 }
 drawResultCaption('PEKAN '+weekNo+' - ROUND '+roundText(m.round_name)+' - GROUP '+groupText(m.group_name)+' - '+gameType(m),1080,34,'#ffea00');
 // Tanggal match berada tepat di bawah keterangan pekan/round/group/game.
-if(m.date)drawResultCaption(dateLabel(m.date),1125,30,'#fff');
+if(m.date)drawResultCaption(dateWithDayLabel(m.date),1125,30,'#fff');
 }
 async function drawMascotBackdrop(ctx){
 const m=selectedRecord();if(!m)return;
@@ -273,7 +273,7 @@ const weekNo=latestDate?allDates.indexOf(latestDate)+1:0;
 ctx.save();ctx.textAlign='left';ctx.textBaseline='middle';
 ctx.fillStyle='#fff';let caption='PASCA MATCH PEKAN '+(weekNo||'-');
 let fs=fitFont(ctx,caption,820,34,22);ctx.font='bold '+fs+'px Antonio, sans-serif';ctx.fillText(caption,137,1002,820);
-ctx.fillStyle='#ffea00';const dateText=latestDate?dateLabel(latestDate):'TANGGAL BELUM TERSEDIA';
+ctx.fillStyle='#ffea00';const dateText=latestDate?dateWithDayLabel(latestDate):'TANGGAL BELUM TERSEDIA';
 fs=fitFont(ctx,dateText,820,32,20);ctx.font='bold '+fs+'px Antonio, sans-serif';ctx.fillText(dateText,137,1050,820);
 ctx.restore();
 }
