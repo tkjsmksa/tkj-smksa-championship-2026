@@ -246,11 +246,12 @@ async function loadResultPhotoForMatch(){
 $('#resultPhotoCard').style.display=selectedTemplate==='hasil'?'block':'none';if(selectedTemplate!=='hasil')return;
 const m=selectedRecord();resultPhotoImage=null;if(resultPhotoObjectUrl)URL.revokeObjectURL(resultPhotoObjectUrl);resultPhotoObjectUrl='';
 if(!m){resultPhotoMatchId='';setResultPhotoStatus('Pilih pertandingan terlebih dahulu.','warn');return}
-resultPhotoMatchId=String(m.id);resultPhotoSettings=loadPhotoSettings();syncPhotoControls();
-try{const blob=await readResultPhoto();if(!blob){setResultPhotoStatus('Belum ada foto untuk match ini. Silakan unggah foto.','warn');return}
+resultPhotoMatchId=String(m.id);const requestedId=resultPhotoMatchId;resultPhotoSettings=loadPhotoSettings();syncPhotoControls();
+try{const blob=await readResultPhoto();if(String(selectedRecord()?.id)!==requestedId)return;if(!blob){setResultPhotoStatus('Belum ada foto untuk match ini. Silakan unggah foto.','warn');await drawPreview();return}
 resultPhotoObjectUrl=URL.createObjectURL(blob);
-resultPhotoImage=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Foto tidak dapat dibaca.'));img.src=resultPhotoObjectUrl});
-setResultPhotoStatus('Foto pertandingan siap digunakan.','ok');
+const loadedImage=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Foto tidak dapat dibaca.'));img.src=resultPhotoObjectUrl});
+if(String(selectedRecord()?.id)!==requestedId){URL.revokeObjectURL(resultPhotoObjectUrl);resultPhotoObjectUrl='';return}
+resultPhotoImage=loadedImage;setResultPhotoStatus('Foto pertandingan siap digunakan.','ok');await drawPreview();
 }catch(e){setResultPhotoStatus('Gagal memuat foto: '+e.message,'error')}
 }
 async function handleResultPhotoUpload(file){
