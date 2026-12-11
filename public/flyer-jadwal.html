@@ -133,7 +133,7 @@ async function drawFadedLogo(team,cx){
 const logo=await loadRemoteImage(team?.logo_url);if(!logo)return;
 ctx.save();ctx.beginPath();ctx.roundRect(cx-137,628,274,390,22);ctx.clip();
 ctx.globalAlpha=0.30;ctx.globalCompositeOperation='screen';ctx.filter='grayscale(1)';
-drawContain(ctx,logo,cx-105,675,210,250);ctx.restore();
+drawContain(ctx,logo,cx-125,660,250,300);ctx.restore();
 }
 await drawFadedLogo(a,326);await drawFadedLogo(b,754);
 // Skor dimaksimalkan dan diletakkan di atas foto.
@@ -142,7 +142,7 @@ const score=String(value);ctx.save();ctx.textAlign='center';ctx.textBaseline='mi
 const size=fitFont(ctx,score,340,250,150);ctx.font='bold '+size+'px Antonio, sans-serif';
 ctx.lineJoin='round';ctx.lineWidth=14;ctx.strokeStyle='rgba(5,8,25,.88)';
 ctx.shadowColor='rgba(0,0,0,.78)';ctx.shadowBlur=16;ctx.shadowOffsetY=6;
-ctx.strokeText(score,cx,760,340);ctx.shadowColor='transparent';ctx.fillStyle='#fff';ctx.fillText(score,cx,760,340);ctx.restore();
+ctx.strokeText(score,cx,790,340);ctx.shadowColor='transparent';ctx.fillStyle='#fff';ctx.fillText(score,cx,790,340);ctx.restore();
 }
 drawResultScore(sa,326);drawResultScore(sb,754);
 drawName(ctx,a.name,326,957,290,52,'#fff');const classA=teamClass(a);if(classA)drawName(ctx,classA,326,1003,290,38,'#ffea00');
@@ -150,9 +150,17 @@ drawName(ctx,b.name,754,957,290,52,'#fff');const classB=teamClass(b);if(classB)d
 // Keterangan pertandingan ditempatkan di bawah nama dan identitas kedua tim.
 const dates=[...new Set((publicData?.matches||[]).filter(x=>x.date&&x.status!=='Cancelled').map(x=>x.date).sort())];
 const weekNo=Math.max(1,dates.indexOf(m.date)+1);
-drawName(ctx,'PEKAN '+weekNo+' - ROUND '+roundText(m.round_name)+' - GROUP '+groupText(m.group_name)+' - '+gameType(m),540,1080,900,34,'#ffea00');
+// Keterangan dibuat rata kiri sejajar dengan sisi kiri bingkai skor.
+function drawResultCaption(text,y,size,color){
+ctx.save();ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=color;
+const value=String(text||'').toUpperCase();
+const fitted=fitFont(ctx,value,820,size,18);
+ctx.font='bold '+fitted+'px Antonio, sans-serif';
+ctx.fillText(value,170,y,820);ctx.restore();
+}
+drawResultCaption('PEKAN '+weekNo+' - ROUND '+roundText(m.round_name)+' - GROUP '+groupText(m.group_name)+' - '+gameType(m),1080,34,'#ffea00');
 // Tanggal match berada tepat di bawah keterangan pekan/round/group/game.
-if(m.date)drawName(ctx,dateLabel(m.date),540,1125,700,30,'#fff');
+if(m.date)drawResultCaption(dateLabel(m.date),1125,30,'#fff');
 }
 async function drawMascotBackdrop(ctx){
 const m=selectedRecord();if(!m)return;
