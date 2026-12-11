@@ -207,7 +207,7 @@ drawName(ctx,String(matchNo),490,238,100,72,'#fff');
 drawName(ctx,game,690,238,220,72,'#fff');
 // Tanggal ditampilkan tepat di bawah judul.
 if(m.date){
-const dateText=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric'}).format(new Date(m.date+'T00:00:00'));
+const dateText=dateWithDayLabel(m.date);
 drawName(ctx,dateText,540,305,700,36,'#ffea00');
 }
 // Logo diturunkan lebih jauh; nama dan identitas dinaikkan agar tidak menyentuh garis bawah panel.
