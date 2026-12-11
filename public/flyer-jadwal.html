@@ -142,7 +142,7 @@ const score=String(value);ctx.save();ctx.textAlign='center';ctx.textBaseline='mi
 const size=fitFont(ctx,score,340,250,150);ctx.font='bold '+size+'px Antonio, sans-serif';
 ctx.lineJoin='round';ctx.lineWidth=14;ctx.strokeStyle='rgba(5,8,25,.88)';
 ctx.shadowColor='rgba(0,0,0,.78)';ctx.shadowBlur=16;ctx.shadowOffsetY=6;
-ctx.strokeText(score,cx,817,340);ctx.shadowColor='transparent';ctx.fillStyle='#fff';ctx.fillText(score,cx,817,340);ctx.restore();
+ctx.strokeText(score,cx,760,340);ctx.shadowColor='transparent';ctx.fillStyle='#fff';ctx.fillText(score,cx,760,340);ctx.restore();
 }
 drawResultScore(sa,326);drawResultScore(sb,754);
 drawName(ctx,a.name,326,957,290,52,'#fff');const classA=teamClass(a);if(classA)drawName(ctx,classA,326,1003,290,38,'#ffea00');
