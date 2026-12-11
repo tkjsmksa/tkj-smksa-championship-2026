@@ -268,11 +268,11 @@ const {group,rows}=buildStandings();
 const gameId=rows[0]?.team?.game_id??($('#gameFilter').value==='all'?null:$('#gameFilter').value);
 const game= (publicData?.games||[]).find(g=>gameId!==null&&String(g.id)===String(gameId));
 const gameLabel=String(game?.short_name||game?.name||rows[0]?.team?.game_name||'GAME').toUpperCase();
-const dates=[...new Set((publicData?.matches||[]).filter(m=>m.date&&m.status!=='Cancelled'&&(gameId===null||String(m.game_id)===String(gameId))).map(m=>m.date).sort())];
-const latestDate=dates.length?dates[dates.length-1]:'';
-const weekNo=latestDate?dates.indexOf(latestDate)+1:0;
-// Huruf A/B melengkapi label GROUP yang sudah tercetak pada template.
-drawName(ctx,group,424,360,90,44,'#fff');
+const allDates=[...new Set((publicData?.matches||[]).filter(m=>m.date&&m.status!=='Cancelled').map(m=>m.date).sort())];
+const latestDate=$('#weekSelect').value||'';
+const weekNo=latestDate?allDates.indexOf(latestDate)+1:0;
+// Huruf grup diletakkan tepat setelah teks GROUP bawaan template, dengan ukuran header yang sama.
+ctx.save();ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='bold 46px Antonio, sans-serif';ctx.fillText(group,405,360);ctx.restore();
 const y0=460,rowH=96;
 for(let i=0;i<6;i++){
  const r=rows[i];if(!r)continue;
@@ -284,7 +284,7 @@ for(let i=0;i<6;i++){
  ctx.font='bold '+fs+'px Antonio, sans-serif';
  ctx.fillText(teamName,220,y,270);ctx.restore();
  const values=[r.m,r.w,r.d,r.l,(r.diff>0?'+':'')+r.diff,r.p];
- values.forEach((v,j)=>drawName(ctx,String(v),[540,610,680,750,825,895][j],y,54,29,'#fff'));
+ values.forEach((v,j)=>drawName(ctx,String(v),[540,610,680,750,825,895][j],y,54,40,j===5?'#ffea00':'#fff'));
 }
 ctx.save();ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#ffea00';
 const caption=gameLabel+' PASCA MATCH PEKAN '+(weekNo||'-');
