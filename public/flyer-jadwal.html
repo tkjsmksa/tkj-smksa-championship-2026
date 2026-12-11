@@ -147,7 +147,12 @@ ctx.strokeText(score,cx,760,340);ctx.shadowColor='transparent';ctx.fillStyle='#f
 drawResultScore(sa,326);drawResultScore(sb,754);
 drawName(ctx,a.name,326,957,290,52,'#fff');const classA=teamClass(a);if(classA)drawName(ctx,classA,326,1003,290,38,'#ffea00');
 drawName(ctx,b.name,754,957,290,52,'#fff');const classB=teamClass(b);if(classB)drawName(ctx,classB,754,1003,290,38,'#ffea00');
-drawName(ctx,'MATCH '+(m.match_no||m.id)+' · '+gameType(m),540,560,600,30,'#ffea00');
+// Keterangan pertandingan ditempatkan di bawah nama dan identitas kedua tim.
+const dates=[...new Set((publicData?.matches||[]).filter(x=>x.date&&x.status!=='Cancelled').map(x=>x.date).sort())];
+const weekNo=Math.max(1,dates.indexOf(m.date)+1);
+drawName(ctx,'PEKAN '+weekNo+' - ROUND '+roundText(m.round_name)+' - GROUP '+groupText(m.group_name)+' - '+gameType(m),540,1080,900,34,'#ffea00');
+// Tanggal match berada tepat di bawah keterangan pekan/round/group/game.
+if(m.date)drawName(ctx,dateLabel(m.date),540,1125,700,30,'#fff');
 }
 async function drawMascotBackdrop(ctx){
 const m=selectedRecord();if(!m)return;
