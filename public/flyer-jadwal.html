@@ -263,7 +263,35 @@ catch(e){setResultPhotoStatus('Gagal menyimpan foto di browser: '+e.message,'err
 }
 function numericScore(m,side){const v=m[side==='a'?'score_a':'score_b']??m[side==='a'?'team_a_score':'team_b_score']??m[side==='a'?'score1':'score2'];return Number.isFinite(Number(v))?Number(v):null}
 function buildStandings(){const teams=(publicData?.teams||[]).filter(t=>$('#gameFilter').value==='all'||String(t.game_id)===$('#gameFilter').value);const groupValue=$('#recordSelect').value;const groups=[...new Set(teams.map(t=>String(t.group_name||t.group||'A')))];const group=groups.includes(groupValue)?groupValue:(groups[0]||'A');const rows=teams.filter(t=>String(t.group_name||t.group||'A')===group).map(t=>({team:t,m:0,w:0,d:0,l:0,diff:0,p:0}));for(const m of publicData?.matches||[]){if(m.status==='Cancelled'||m.status==='Scheduled')continue;const a=numericScore(m,'a'),b=numericScore(m,'b');if(a===null||b===null)continue;const ra=rows.find(r=>Number(r.team.id)===Number(m.team_a_id)),rb=rows.find(r=>Number(r.team.id)===Number(m.team_b_id));if(!ra||!rb)continue;ra.m++;rb.m++;ra.diff+=a-b;rb.diff+=b-a;if(a>b){ra.w++;rb.l++;ra.p+=3}else if(a<b){rb.w++;ra.l++;rb.p+=3}else{ra.d++;rb.d++;ra.p++;rb.p++}}rows.sort((a,b)=>b.p-a.p||b.diff-a.diff||b.w-a.w);return {group,rows}}
-async function drawStandings(ctx){const {group,rows}=buildStandings();drawName(ctx,'GROUP '+group,540,284,360,34,'#ffea00');const y0=460,rowH=96;rows.slice(0,6).forEach((r,i)=>{const y=y0+i*rowH;drawName(ctx,String(r.team?.name||'').toUpperCase(),320,y,350,27,'#fff');const values=[r.m,r.w,r.d,r.l,(r.diff>0?'+':'')+r.diff,r.p];values.forEach((v,j)=>drawName(ctx,String(v),[540,610,680,750,825,895][j],y,54,27,'#fff'));});}
+async function drawStandings(ctx){
+const {group,rows}=buildStandings();
+const gameId=rows[0]?.team?.game_id??($('#gameFilter').value==='all'?null:$('#gameFilter').value);
+const game= (publicData?.games||[]).find(g=>gameId!==null&&String(g.id)===String(gameId));
+const gameLabel=String(game?.short_name||game?.name||rows[0]?.team?.game_name||'GAME').toUpperCase();
+const dates=[...new Set((publicData?.matches||[]).filter(m=>m.date&&m.status!=='Cancelled'&&(gameId===null||String(m.game_id)===String(gameId))).map(m=>m.date).sort())];
+const latestDate=dates.length?dates[dates.length-1]:'';
+const weekNo=latestDate?dates.indexOf(latestDate)+1:0;
+// Huruf A/B melengkapi label GROUP yang sudah tercetak pada template.
+drawName(ctx,group,424,360,90,44,'#fff');
+const y0=460,rowH=96;
+for(let i=0;i<6;i++){
+ const r=rows[i];if(!r)continue;
+ const y=y0+i*rowH;
+ await drawLogo(ctx,r.team,145,y-31,62,62);
+ ctx.save();ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff';
+ const teamName=String(r.team?.name||'').toUpperCase();
+ const fs=fitFont(ctx,teamName,270,43,25);
+ ctx.font='bold '+fs+'px Antonio, sans-serif';
+ ctx.fillText(teamName,220,y,270);ctx.restore();
+ const values=[r.m,r.w,r.d,r.l,(r.diff>0?'+':'')+r.diff,r.p];
+ values.forEach((v,j)=>drawName(ctx,String(v),[540,610,680,750,825,895][j],y,54,29,'#fff'));
+}
+ctx.save();ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#ffea00';
+const caption=gameLabel+' PASCA MATCH PEKAN '+(weekNo||'-');
+let fs=fitFont(ctx,caption,820,38,22);ctx.font='bold '+fs+'px Antonio, sans-serif';ctx.fillText(caption,112,1075,820);
+ctx.fillStyle='#fff';const dateText=latestDate?dateLabel(latestDate):'TANGGAL BELUM TERSEDIA';
+fs=fitFont(ctx,dateText,820,32,20);ctx.font='bold '+fs+'px Antonio, sans-serif';ctx.fillText(dateText,112,1120,820);ctx.restore();
+}
 async function fetchData(){setStatus('#dataStatus','Mengambil data turnamen…');try{const r=await fetch('/api/public',{cache:'no-store'});if(!r.ok)throw new Error('API turnamen tidak dapat diakses');publicData=await r.json();buildWeekOptions();buildGameOptions();loadMascotPicker();loadResultPhotoForMatch();setStatus('#dataStatus','Data berhasil dimuat: '+(publicData.matches||[]).length+' pertandingan.','ok');drawPreview()}catch(e){setStatus('#dataStatus',e.message,'error')}}
 async function drawPreview(exportMode=false){await ensureFlyerFont();const c=$('#canvas'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);if(!templateImage){$('#download').disabled=true;lastReady=false;return}if(selectedTemplate==='hasil'&&resultPhotoImage){const area={x:0,y:310,w:1080,h:785},zoom=(resultPhotoSettings.zoom||100)/100;const scale=Math.max(area.w/resultPhotoImage.width,area.h/resultPhotoImage.height)*zoom,w=resultPhotoImage.width*scale,h=resultPhotoImage.height*scale;ctx.save();ctx.globalAlpha=exportMode?0.92:0.78;ctx.filter=exportMode?'contrast(1.28) saturate(1.10)':'contrast(1.18) saturate(1.06)';ctx.drawImage(resultPhotoImage,area.x+area.w/2+Number(resultPhotoSettings.x||0)-w/2,area.y+area.h/2+Number(resultPhotoSettings.y||0)-h/2,w,h);ctx.filter='none';ctx.restore()}ctx.drawImage(templateImage,0,0,1080,1350);if(selectedTemplate==='tim')await drawMascotBackdrop(ctx);if(selectedTemplate==='jadwal')await drawSchedule(ctx);else if(selectedTemplate==='hasil')await drawResult(ctx);else if(selectedTemplate==='tim')await drawTeamMatch(ctx);else if(selectedTemplate==='klasemen')await drawStandings(ctx);lastReady=true;$('#download').disabled=false}
 $('#templateSelect').onchange=()=>{mascotLoadKey='';activateRepoTemplate();buildRecordOptions();loadMascotPicker();loadResultPhotoForMatch()};
