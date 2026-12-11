@@ -20,6 +20,8 @@ export async function onRequestGet({env}){
       env.DB.prepare(`
         SELECT m.*,
           g.name game_name,
+          g.short_name game_short,
+          g.slug game_slug,
           gr.name group_name,
           a.name team_a_name,
           a.short_name team_a_short,
